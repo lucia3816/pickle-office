@@ -180,8 +180,9 @@ function renderRevenue() {
       <div class="rev-head">
         <p class="rev-eyebrow"><span aria-hidden="true">💰</span>누적 수익 합계</p>
         <p class="rev-total"><strong>${won(total)}</strong><span class="rev-unit">원</span></p>
-        <p class="rev-sub">${esc(REVENUE.asOf)} 기준 · 확정된 수익만 · ${REVENUE.items.length}곳 가운데 ${earning}곳에서 나왔어요</p>
+        <p class="rev-sub">${esc(REVENUE.asOf)} 기준 · 확정된 수익만 · 발표 대기 경품은 당첨되면 더해져요</p>
       </div>
+      <p class="rev-badge">수익 나는 곳<b>${earning}<small>/${REVENUE.items.length}</small></b></p>
     </div>
     <ul class="rev-grid">${chips}
     </ul>`;
