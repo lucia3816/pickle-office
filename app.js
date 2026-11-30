@@ -154,7 +154,7 @@ function cardHTML(item) {
   const cat = CATS[item.cat];
   const st  = STATUS[item.status];
   const link = item.link
-    ? `<a class="go" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${esc(item.linkLabel || '열어보기')} ↗</a>`
+    ? `<a class="go" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${esc(item.linkLabel || '열어보기')}<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></a>`
     : '';
 
   return `

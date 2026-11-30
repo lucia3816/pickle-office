@@ -232,6 +232,7 @@ body{
   border-bottom:1px solid rgba(76,127,94,.28);padding-bottom:1px;
 }
 .item a.go:hover{color:#2F5C3F;border-bottom-color:#2F5C3F}
+.item a.go .arw{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 
 .empty{
   margin:26px 0 0;padding:36px 20px;text-align:center;
