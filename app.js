@@ -24,7 +24,7 @@ const REVENUE = {
   asOf: '2026-11-30',
   items: [
     { label:'네이버페이 포인트', emoji:'💚', amount:448,
-      memo:'클릭·리뷰 적립 · 11/21 +238 · 11/27 +210' },
+      memo:'클릭·리뷰 11/21 +238 · 11/27 +210' },
     { label:'미리캔버스 디자인허브', emoji:'🎨', amount:0,
       memo:'승인 23건 · 사용·수익 0건' },
     { label:'툴디', emoji:'🧩', amount:0,
