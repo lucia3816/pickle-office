@@ -1,5 +1,5 @@
 /* 피클 비서실 · 세화 님 대시보드
-   데이터 기준: 2026-11-30 12:45 KST
+   데이터 기준: 2026-12-01 08:10 KST
    - 공개 페이지이므로 개인 식별 정보(주소·전화·이메일·계정 ID)는 넣지 않습니다. */
 
 const CATS = {
@@ -21,16 +21,16 @@ const STATUS = {
    숫자(amount)만 바꾸면 총액은 reduce 로 자동으로 다시 계산됩니다.
    amount 는 '확정된' 원화 금액(원). 발표 대기 경품은 0 으로 두고 memo 에 적습니다. */
 const REVENUE = {
-  asOf: '2026-11-30',
+  asOf: '2026-12-01',
   items: [
     { label:'네이버페이 포인트', emoji:'💚', amount:448,
       memo:'클릭·리뷰 11/21 +238 · 11/27 +210' },
     { label:'미리캔버스 디자인허브', emoji:'🎨', amount:0,
-      memo:'승인 23건 · 사용·수익 0건' },
+      memo:'승인 23건 · 심사 대기 20/20 · 사용·수익 0건' },
     { label:'툴디', emoji:'🧩', amount:0,
-      memo:'0P · 심사 대기 30건' },
+      memo:'0P · 심사 대기 30건 · 승인 0건' },
     { label:'어도비 스톡', emoji:'🖌️', amount:0,
-      memo:'$0 · 메일 확인 필요' },
+      memo:'$0 · 업로드 0건 이틀째 · 메일 확인 필요' },
     { label:'유튜브', emoji:'▶️', amount:0,
       memo:'멘토로그 · W.P 2AM 수익화 전' },
     { label:'체험단·설문·이벤트', emoji:'🎁', amount:0,
@@ -40,33 +40,21 @@ const REVENUE = {
 
 const ITEMS = [
   /* ── 유튜브 ── */
-  { cat:'youtube', title:'W.P 2AM Vol.7 · 41분 21초 공개',
-    memo:'《빌로우 허》 로프트·네온 바 무드, 여성 보컬 없이 리듬·베이스라인 위주 7트랙',
-    date:'11/30', status:'done', link:'https://youtu.be/-KrCgWn4Vqo', linkLabel:'Vol.7 들어보기' },
+  { cat:'youtube', title:'멘토로그 쇼츠 3편 · 최고 1,547회',
+    memo:'코카콜라 착시 1,547회(댓글 2) · 운이 들어오게 하는 습관 1,013회 · 코른스위트 착시 370회 — 12/01 아침 기준',
+    date:'12/01 기준', status:'done', link:'https://www.youtube.com/@mentor16-r9u/shorts', linkLabel:'쇼츠 보기' },
 
-  { cat:'youtube', title:'W.P 2AM Vol.3~6 맞춤 썸네일 적용',
-    memo:'새벽·모닝·인센스 카페·와인과 책 — 네 편 썸네일 교체 완료',
-    date:'11/30', status:'done', link:'https://www.youtube.com/@WP2AM', linkLabel:'W.P 2AM 채널' },
+  { cat:'youtube', title:'멘토로그 구독자 354명',
+    memo:'지난 28일 +30명 · 조회수 3만 5천 · 시청시간 76.3시간 · 수익화 1단계(500명)까지 146명',
+    date:'12/01 기준', status:'check', link:'https://www.youtube.com/@mentor16-r9u', linkLabel:'멘토로그 채널' },
+
+  { cat:'youtube', title:'W.P 2AM 구독자 2명 · Vol.7 12회',
+    memo:'Vol.3 13회 · Vol.5 11회 · Vol.4 7회 · Vol.6 5회 · 지난 28일 합계 38회 재생',
+    date:'12/01 기준', status:'done', link:'https://www.youtube.com/@WP2AM', linkLabel:'W.P 2AM 채널' },
 
   { cat:'youtube', title:'멘토로그 · 알렉산더 테크닉 (4분 03초)',
     memo:'자동 자막 겹침을 피하려고 한국어 자막 파일을 직접 올렸어요',
     date:'11/29', status:'done', link:'https://youtu.be/JthZb4cqyLI', linkLabel:'영상 보기' },
-
-  { cat:'youtube', title:'멘토로그 쇼츠 · “우리는 뇌로 봅니다”',
-    memo:'18초 색채 착시 쇼츠 · 원본 이미지를 그대로 잘라 써서 착시가 살아 있어요',
-    date:'11/29', status:'done', link:'https://youtube.com/shorts/fL706sFzzFo', linkLabel:'쇼츠 보기' },
-
-  { cat:'youtube', title:'멘토로그 쇼츠 · 도전×지지 4분면',
-    memo:'20초 · 인포그래픽 카드에 BGM만 얹은 형식',
-    date:'11/29', status:'done', link:'https://youtube.com/shorts/7zDJqWvzn6k', linkLabel:'쇼츠 보기' },
-
-  { cat:'youtube', title:'멘토로그 쇼츠 · 40대 똑똑한 행동 17가지',
-    memo:'20초 · 17가지 카드가 0.5초 간격으로 하나씩 등장',
-    date:'11/28', status:'done', link:'https://youtube.com/shorts/jBjk9iJl0kg', linkLabel:'쇼츠 보기' },
-
-  { cat:'youtube', title:'멘토로그 채널 · 구독자 351명',
-    memo:'수익화 1단계까지 149명 · 유효 시청 43/3,000시간 (쇼츠 조회는 시청 시간에 안 잡혀요)',
-    date:'11/23 기준', status:'check', link:'https://youtu.be/JthZb4cqyLI', linkLabel:'최신 롱폼 보기' },
 
   { cat:'youtube', title:'네이버 클립 크리에이터 지원',
     memo:'📚 지식 카테고리로 지원 완료 · 12/15 이후 결과 확인',
@@ -77,17 +65,17 @@ const ITEMS = [
     date:'확인 대기', status:'check' },
 
   /* ── 디자인·스톡 ── */
-  { cat:'design', title:'미리캔버스 디자인허브 20/20 심사 대기',
-    memo:'승인 23건 · 수익 0건. 반려된 연말 일러스트 13건 자리는 콘 시리즈 18종으로 채웠어요',
-    date:'11/30', status:'review' },
+  { cat:'design', title:'미리캔버스 디자인허브 20/20 · 승인 23건',
+    memo:'심사 대기 20 · 수정 요청 0 · 거부 15 · 제출 예정 0 · 사용·수익은 아직 0건이에요',
+    date:'12/01', status:'review' },
 
   { cat:'design', title:'툴디 30/30 심사 대기',
-    memo:'승인·반려 변동 없음 · 12/01부터 유사 콘텐츠 기준이 강해져요',
-    date:'11/30', status:'review' },
+    memo:'승인 0 · 반려 1 · 일반 브러시 0P · 12/01부터 유사 콘텐츠 기준이 강해져요',
+    date:'12/01', status:'review' },
 
-  { cat:'design', title:'어도비 스톡 0건 · 원인 확인 필요',
-    memo:'어제 심사 50·반려 16이던 목록이 오늘 전부 비었어요. 가입 메일함을 열어 봐야 원인을 알 수 있어요',
-    date:'11/30', status:'check' },
+  { cat:'design', title:'어도비 스톡 0건 · 이틀째 확인 필요',
+    memo:'심사 50·반려 16이던 목록이 11/30부터 전부 비었고 오늘도 0건이에요. 가입 메일함을 열어 봐야 원인을 알 수 있어요',
+    date:'12/01', status:'check' },
 
   { cat:'design', title:'콘 시리즈 손그림 재제작',
     memo:'AI 생성 표기를 피하려고 아이패드로 26종을 직접 다시 그리는 중 · 파일이 오면 규격 맞춤 뒤 업로드',
@@ -96,7 +84,7 @@ const ITEMS = [
   /* ── 체험단·설문 ── */
   { cat:'gift', title:'SSG 체험단 3건 발표',
     memo:'룸스프레이 · 앰플 미스트 · 저당현미 — 당첨되면 2주 안에 후기를 남겨야 해요',
-    date:'11/30 15:00 ~ 12/02', status:'announce' },
+    date:'~12/02', status:'announce' },
 
   { cat:'gift', title:'부산시보 11월호 다른그림 찾기',
     memo:'모바일 문화상품권 1만원 30명 · 발표는 부산시보 누리집에서',
@@ -257,7 +245,7 @@ function render() {
   emptyEl.hidden = visible.length > 0;
 
   const catLabel = state.cat === 'all' ? '전체' : CATS[state.cat].label;
-  const bits = [`${visible.length}건`, catLabel === '전체' ? '2026-11-30 기준' : `${catLabel} · 2026-11-30 기준`];
+  const bits = [`${visible.length}건`, catLabel === '전체' ? '2026-12-01 기준' : `${catLabel} · 2026-12-01 기준`];
   if (q) bits.push(`“${q}” 검색`);
   resultEl.textContent = bits.join(' · ');
 }
