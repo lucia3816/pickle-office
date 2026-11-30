@@ -17,6 +17,27 @@ const STATUS = {
   scheduled: { label: '예약중',   cls: 's-scheduled' }
 };
 
+/* ── 누적 수익 ─────────────────────────────────────────────
+   숫자(amount)만 바꾸면 총액은 reduce 로 자동으로 다시 계산됩니다.
+   amount 는 '확정된' 원화 금액(원). 발표 대기 경품은 0 으로 두고 memo 에 적습니다. */
+const REVENUE = {
+  asOf: '2026-11-30',
+  items: [
+    { label:'네이버페이 포인트', emoji:'💚', amount:448,
+      memo:'클릭·리뷰 적립 · 11/21 +238원 · 11/27 +210원' },
+    { label:'미리캔버스 디자인허브', emoji:'🎨', amount:0,
+      memo:'승인 23건 · 사용·수익 0건' },
+    { label:'툴디', emoji:'🧩', amount:0,
+      memo:'0P · 심사 대기 30건' },
+    { label:'어도비 스톡', emoji:'🖌️', amount:0,
+      memo:'$0 · 메일 확인 필요' },
+    { label:'유튜브', emoji:'▶️', amount:0,
+      memo:'멘토로그 · W.P 2AM — 수익 창출 조건 달성 전' },
+    { label:'체험단·설문·이벤트', emoji:'🎁', amount:0,
+      memo:'발표 대기 5건 · 당첨 시 경품 가액 합산' }
+  ]
+};
+
 const ITEMS = [
   /* ── 유튜브 ── */
   { cat:'youtube', title:'W.P 2AM Vol.7 · 41분 21초 공개',
@@ -123,11 +144,46 @@ const ORDER = ['youtube', 'design', 'gift', 'life'];
 
 const state = { cat: 'all', q: '' };
 
+const won = (n) => new Intl.NumberFormat('ko-KR').format(Math.round(n));
+
 const listEl   = document.getElementById('list');
 const emptyEl  = document.getElementById('empty');
 const resultEl = document.getElementById('resultLine');
 const inputEl  = document.getElementById('q');
 const tabs     = Array.from(document.querySelectorAll('.tab'));
+
+/* ── 누적 수익 합계 카드 ── */
+function renderRevenue() {
+  const el = document.getElementById('revenue');
+  if (!el) return;
+
+  const total   = REVENUE.items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
+  const earning = REVENUE.items.filter(it => Number(it.amount) > 0).length;
+
+  const chips = REVENUE.items.map(it => {
+    const amount = Number(it.amount) || 0;
+    return `
+        <li class="rev-chip${amount > 0 ? ' is-earning' : ''}">
+          <span class="rev-ico" aria-hidden="true">${it.emoji}</span>
+          <span class="rev-body">
+            <span class="rev-name">${esc(it.label)}</span>
+            <span class="rev-memo">${esc(it.memo)}</span>
+          </span>
+          <span class="rev-amount">${won(amount)}<small>원</small></span>
+        </li>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="rev-top">
+      <div class="rev-head">
+        <p class="rev-eyebrow"><span aria-hidden="true">💰</span>누적 수익 합계</p>
+        <p class="rev-total"><strong>${won(total)}</strong><span class="rev-unit">원</span></p>
+        <p class="rev-sub">${esc(REVENUE.asOf)} 기준 · 확정된 수익만 · ${REVENUE.items.length}곳 가운데 ${earning}곳에서 나왔어요</p>
+      </div>
+    </div>
+    <ul class="rev-grid">${chips}
+    </ul>`;
+}
 
 /* 탭 숫자는 실제 데이터에서 계산 */
 tabs.forEach(tab => {
@@ -216,4 +272,5 @@ inputEl.addEventListener('input', e => {
   render();
 });
 
+renderRevenue();
 render();
