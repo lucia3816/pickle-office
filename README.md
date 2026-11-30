@@ -14,5 +14,5 @@
 index.html      화면 구조
 styles.css      색·타이포·반응형 레이아웃
 app.js          항목 데이터 + 필터/검색
-assets/leo-room.png   히어로 일러스트
+assets/leo-room.jpg  히어로 일러스트(화면용) · leo-room.png 는 원본
 ```
