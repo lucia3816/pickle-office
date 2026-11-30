@@ -175,8 +175,8 @@ body{
   display:grid;grid-template-columns:1fr;gap:8px;
 }
 .rev-chip{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
-  padding:11px 13px;border-radius:16px;
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;
+  padding:11px 13px 12px;border-radius:16px;
   background:rgba(255,255,255,.7);
   border:1px solid rgba(255,255,255,.9);
   box-shadow:0 10px 22px -20px rgba(112,88,46,.95);
@@ -185,10 +185,12 @@ body{
   width:29px;height:29px;display:grid;place-items:center;
   border-radius:9px;background:#F5EDDD;font-size:13.5px;line-height:1;
 }
-.rev-body{display:flex;flex-direction:column;min-width:0}
-.rev-name{font-size:12.8px;font-weight:800;letter-spacing:-.01em;color:#3A342A}
-.rev-memo{margin-top:2px;font-size:11px;font-weight:600;line-height:1.4;color:#A79C86}
+.rev-body{display:flex;flex-direction:column;min-width:0;gap:2px}
+.rev-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.rev-name{font-size:12.8px;font-weight:800;letter-spacing:-.01em;color:#3A342A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-memo{font-size:11px;font-weight:600;line-height:1.4;color:#A79C86}
 .rev-amount{
+  flex:0 0 auto;
   font-size:14px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;
   color:#8E8778;font-variant-numeric:tabular-nums;
 }

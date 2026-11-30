@@ -24,7 +24,7 @@ const REVENUE = {
   asOf: '2026-11-30',
   items: [
     { label:'네이버페이 포인트', emoji:'💚', amount:448,
-      memo:'클릭·리뷰 적립 · 11/21 +238원 · 11/27 +210원' },
+      memo:'클릭·리뷰 적립 · 11/21 +238 · 11/27 +210' },
     { label:'미리캔버스 디자인허브', emoji:'🎨', amount:0,
       memo:'승인 23건 · 사용·수익 0건' },
     { label:'툴디', emoji:'🧩', amount:0,
@@ -32,7 +32,7 @@ const REVENUE = {
     { label:'어도비 스톡', emoji:'🖌️', amount:0,
       memo:'$0 · 메일 확인 필요' },
     { label:'유튜브', emoji:'▶️', amount:0,
-      memo:'멘토로그 · W.P 2AM — 수익 창출 조건 달성 전' },
+      memo:'멘토로그 · W.P 2AM 수익화 전' },
     { label:'체험단·설문·이벤트', emoji:'🎁', amount:0,
       memo:'발표 대기 5건 · 당첨 시 경품 가액 합산' }
   ]
@@ -166,10 +166,12 @@ function renderRevenue() {
         <li class="rev-chip${amount > 0 ? ' is-earning' : ''}">
           <span class="rev-ico" aria-hidden="true">${it.emoji}</span>
           <span class="rev-body">
-            <span class="rev-name">${esc(it.label)}</span>
+            <span class="rev-row">
+              <span class="rev-name">${esc(it.label)}</span>
+              <span class="rev-amount">${won(amount)}<small>원</small></span>
+            </span>
             <span class="rev-memo">${esc(it.memo)}</span>
           </span>
-          <span class="rev-amount">${won(amount)}<small>원</small></span>
         </li>`;
   }).join('');
 
