@@ -13,6 +13,12 @@
 ```
 index.html      화면 구조
 styles.css      색·타이포·반응형 레이아웃
-app.js          항목 데이터 + 필터/검색
+app.js          항목 데이터(ITEMS) + 누적 수익 데이터(REVENUE) + 필터/검색
 assets/leo-room.jpg  히어로 일러스트(화면용) · leo-room.png 는 원본
 ```
+
+## 누적 수익 합계 고치기
+
+`app.js` 위쪽 `REVENUE.items` 의 `amount`(원) 숫자만 바꾸면 총액은 `reduce` 로 다시 계산돼요.
+합계 금액·기준일은 `REVENUE.asOf`, 항목 메모는 각 항목의 `memo` 를 고칩니다.
+아직 확정되지 않은 경품은 `amount` 를 0 으로 두고 `memo` 에 적으면 총액에 들어가지 않아요.
