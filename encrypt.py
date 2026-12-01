@@ -102,15 +102,15 @@ def build_js(payload: dict) -> str:
 
 
 def bump_cache_version(stamp: str) -> None:
-    """index.html 의 스크립트 ?v= 값을 새로 찍어 GitHub Pages 캐시를 비웁니다."""
+    """index.html 의 스크립트·스타일 ?v= 값을 새로 찍어 GitHub Pages 캐시를 비웁니다."""
     if not INDEX_PATH.exists():
         return
     html = INDEX_PATH.read_text(encoding="utf-8")
 
     def repl(m: re.Match) -> str:
-        return f'src="{m.group(1)}?v={stamp}"'
+        return f'{m.group(1)}="{m.group(2)}?v={stamp}"'
 
-    new = re.sub(r'src="((?:encrypted-data|app)\.js)(?:\?v=[^"]*)?"', repl, html)
+    new = re.sub(r'(src|href)="((?:encrypted-data|app)\.js|styles\.css)(?:\?v=[^"]*)?"', repl, html)
     if new != html:
         INDEX_PATH.write_text(new, encoding="utf-8")
 
