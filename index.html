@@ -2,118 +2,64 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>세화 W.P 작업실 · 피클 비서실</title>
-<meta name="description" content="세화 W.P 작업실 — 유튜브·디자인 스톡·체험단·집과 생활 일정을 한 장에 모은 피클 비서실 대시보드">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A5%92%3C/text%3E%3C/svg%3E">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>W.P 작업실</title>
+<meta name="description" content="비밀번호로 잠긴 개인 작업실입니다.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%92%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="page">
 
+<!-- ── 잠금 화면 ───────────────────────────────────────────── -->
+<div class="lock-screen" id="lock">
+  <form class="lock-card" id="lockForm" autocomplete="off" novalidate>
+    <span class="lock-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.6"></rect>
+        <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path>
+        <circle cx="12" cy="15.2" r="1.15" fill="currentColor" stroke="none"></circle>
+      </svg>
+    </span>
+    <h1 class="lock-title">W.P 작업실</h1>
+    <p class="lock-sub">비밀번호를 넣으면 열려요</p>
+
+    <label class="sr-only" for="pin">비밀번호</label>
+    <input class="lock-input" id="pin" type="password" inputmode="numeric" pattern="[0-9]*"
+           maxlength="12" autocomplete="current-password" enterkeyhint="go"
+           placeholder="비밀번호" aria-describedby="lockMsg">
+
+    <button class="lock-button" id="lockSubmit" type="submit">열기</button>
+
+    <p class="lock-msg" id="lockMsg" role="status" aria-live="polite"></p>
+  </form>
+  <noscript><p class="lock-msg is-error">이 작업실은 자바스크립트를 켜야 열려요.</p></noscript>
+</div>
+
+<!-- ── 작업실 (잠금을 풀면 그때 채워집니다) ────────────────── -->
+<div class="page" id="app" hidden>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">🥒</span>
       <span class="brand-text">
-        <strong>세화 W.P 작업실</strong>
-        <span>피클 비서실 · 세화 님 전용 대시보드</span>
+        <strong id="brandName">W.P 작업실</strong>
+        <span id="brandTag"></span>
       </span>
     </div>
-    <p class="topbar-meta"><span class="dot" aria-hidden="true"></span>2026년 12월 1일 화요일 · 데이터 기준 08:10</p>
+    <div class="topbar-right">
+      <p class="topbar-meta" id="metaLine"></p>
+      <button class="lock-btn" id="relock" type="button" title="잠그기 (내용을 지우고 잠금 화면으로)">
+        <span aria-hidden="true">🔒</span> 잠금
+      </button>
+    </div>
   </header>
 
-  <main class="layout">
-
-    <!-- ─────────── 히어로 카드 ─────────── -->
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-head">
-        <p class="hero-eyebrow">W.P STUDIO · 세화 W.P 작업실</p>
-        <h1 id="heroTitle">세화&nbsp;님,<br>오늘도 제가 챙겨둘게요</h1>
-        <p class="hero-sub">
-          관리 중인 일 <strong>21건</strong>을 한 장에 모았어요.
-          이번 주 발표 <strong>3건</strong>, 제가 확인할 일 <strong>5건</strong>이에요.
-        </p>
-        <ul class="chips">
-          <li class="chip"><span aria-hidden="true">🌤️</span>오늘 부산 맑음 18° · 미세먼지 보통</li>
-          <li class="chip"><span aria-hidden="true">🖼️</span>부산시립미술관 오늘 무료 개관</li>
-          <li class="chip"><span aria-hidden="true">🗞️</span>13:00 부산시보 발표</li>
-          <li class="chip"><span aria-hidden="true">🎨</span>디자인허브 20 · 툴디 30 심사</li>
-        </ul>
-      </div>
-
-      <figure class="hero-art">
-        <img src="assets/leo-room.jpg" width="1100" height="1100" loading="eager" decoding="async"
-             alt="창문과 책꽂이, 화분이 있는 포근한 방에서 초록색 레오가 원목 책상 앞에 앉아 노트북과 모니터를 보고 있는 모습">
-        <figcaption>레오 · 세화 W.P 작업실의 피클 비서</figcaption>
-      </figure>
-    </section>
-
-    <!-- ─────────── 대시보드 ─────────── -->
-    <section class="board" aria-label="피클 비서실 대시보드">
-
-      <!-- ─────────── 누적 수익 합계 ─────────── -->
-      <section class="revenue" id="revenue" aria-label="누적 수익 합계">
-        <p class="rev-loading">수익 내역을 불러오는 중이에요…</p>
-      </section>
-
-      <div class="summary-grid">
-        <article class="summary">
-          <span class="summary-ico ico-youtube" aria-hidden="true">▶</span>
-          <p class="summary-label">유튜브</p>
-          <p class="summary-value">새로 공개 <strong>3편</strong></p>
-          <p class="summary-memo">멘토로그 354명 · 쇼츠 3편 합계 2,930회</p>
-        </article>
-        <article class="summary">
-          <span class="summary-ico ico-design" aria-hidden="true">✦</span>
-          <p class="summary-label">디자인·스톡</p>
-          <p class="summary-value">심사 대기 <strong>50건</strong></p>
-          <p class="summary-memo">디자인허브 20 + 툴디 30 · 어도비 0건 이틀째</p>
-        </article>
-        <article class="summary">
-          <span class="summary-ico ico-gift" aria-hidden="true">🎁</span>
-          <p class="summary-label">체험단·설문</p>
-          <p class="summary-value">발표 대기 <strong>5건</strong></p>
-          <p class="summary-memo">이번 주 SSG 3건 · 부산시보 12/01</p>
-        </article>
-        <article class="summary">
-          <span class="summary-ico ico-home" aria-hidden="true">⌂</span>
-          <p class="summary-label">집·생활</p>
-          <p class="summary-value">확인 필요 <strong>3건</strong></p>
-          <p class="summary-memo">집 후보 4건 · 월세 공제 · EBS 12/16</p>
-        </article>
-      </div>
-
-      <div class="controls">
-        <div class="tabs" role="tablist" aria-label="카테고리 필터">
-          <button class="tab" role="tab" data-cat="all" aria-selected="true">전체 <span class="count">21</span></button>
-          <button class="tab" role="tab" data-cat="youtube" aria-selected="false">유튜브 <span class="count">6</span></button>
-          <button class="tab" role="tab" data-cat="design" aria-selected="false">디자인·스톡 <span class="count">4</span></button>
-          <button class="tab" role="tab" data-cat="gift" aria-selected="false">체험단·설문 <span class="count">6</span></button>
-          <button class="tab" role="tab" data-cat="life" aria-selected="false">집·생활 <span class="count">5</span></button>
-        </div>
-
-        <label class="search" for="q">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-          <input id="q" type="search" placeholder="글·일정·메모 검색" autocomplete="off" aria-label="글·일정·메모 검색">
-        </label>
-      </div>
-
-      <p class="result-line" id="resultLine">21건 · 2026-12-01 기준</p>
-
-      <div id="list" class="list"></div>
-
-      <p class="empty" id="empty" hidden>검색 결과가 없어요. 다른 낱말로 찾아볼까요?</p>
-      <noscript><p class="empty">이 페이지는 자바스크립트로 목록을 그려요. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
-
-      <footer class="note">
-        <span aria-hidden="true">🔒</span>
-        <strong class="note-brand">세화 W.P 작업실</strong> — 이 페이지는 공개 주소예요. 집 주소·전화번호·이메일·계정 정보는 담지 않았습니다.
-        <span class="updated">마지막 정리 2026-12-01 08:10 KST</span>
-      </footer>
-    </section>
-  </main>
+  <main class="layout" id="layout"></main>
 </div>
-<script src="app.js?v=20261201"></script>
+
+<script src="encrypted-data.js?v=202612012148"></script>
+<script src="app.js?v=202612012148"></script>
 </body>
 </html>

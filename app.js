@@ -1,158 +1,162 @@
-/* 피클 비서실 · 세화 님 대시보드
-   데이터 기준: 2026-12-01 08:10 KST
-   - 공개 페이지이므로 개인 식별 정보(주소·전화·이메일·계정 ID)는 넣지 않습니다. */
+/* W.P 작업실 · 잠금 해제 + 화면 그리기
+   - 이 파일에는 내용이 없습니다. 평문은 encrypted-data.js(AES-256-GCM)에만 있고,
+     비밀번호가 맞을 때 브라우저 안에서만 풀립니다.
+   - 암호문 생성: encrypt.py  (PBKDF2-HMAC-SHA256 + AES-256-GCM) */
+(() => {
+  'use strict';
 
-const CATS = {
-  youtube: { label: '유튜브',       emoji: '🎬', badge: 'b-youtube' },
-  design:  { label: '디자인·스톡',  emoji: '🎨', badge: 'b-design'  },
-  gift:    { label: '체험단·설문',  emoji: '🎁', badge: 'b-gift'    },
-  life:    { label: '집·생활',      emoji: '🏡', badge: 'b-life'    }
-};
+  const SESSION_KEY = 'wp.studio.unlocked.v1';
 
-const STATUS = {
-  done:      { label: '공개완료', cls: 's-done'      },
-  review:    { label: '심사대기', cls: 's-review'    },
-  announce:  { label: '발표대기', cls: 's-announce'  },
-  check:     { label: '확인필요', cls: 's-check'     },
-  scheduled: { label: '예약중',   cls: 's-scheduled' }
-};
+  const lockEl   = document.getElementById('lock');
+  const appEl    = document.getElementById('app');
+  const form     = document.getElementById('lockForm');
+  const pinEl    = document.getElementById('pin');
+  const msgEl    = document.getElementById('lockMsg');
+  const submitEl = document.getElementById('lockSubmit');
+  const layoutEl = document.getElementById('layout');
 
-/* ── 누적 수익 ─────────────────────────────────────────────
-   숫자(amount)만 바꾸면 총액은 reduce 로 자동으로 다시 계산됩니다.
-   amount 는 '확정된' 원화 금액(원). 발표 대기 경품은 0 으로 두고 memo 에 적습니다. */
-const REVENUE = {
-  asOf: '2026-12-01',
-  items: [
-    { label:'네이버페이 포인트', emoji:'💚', amount:448,
-      memo:'클릭·리뷰 11/21 +238 · 11/27 +210' },
-    { label:'미리캔버스 디자인허브', emoji:'🎨', amount:0,
-      memo:'승인 23건 · 심사 대기 20/20 · 사용·수익 0건' },
-    { label:'툴디', emoji:'🧩', amount:0,
-      memo:'0P · 심사 대기 30건 · 승인 0건' },
-    { label:'어도비 스톡', emoji:'🖌️', amount:0,
-      memo:'$0 · 업로드 0건 이틀째 · 메일 확인 필요' },
-    { label:'유튜브', emoji:'▶️', amount:0,
-      memo:'멘토로그 · W.P 2AM 수익화 전' },
-    { label:'체험단·설문·이벤트', emoji:'🎁', amount:0,
-      memo:'발표 대기 5건 · 당첨 시 경품 가액 합산' }
-  ]
-};
+  let booted = false;
+  let busy   = false;
 
-const ITEMS = [
-  /* ── 유튜브 ── */
-  { cat:'youtube', title:'멘토로그 쇼츠 3편 · 최고 1,547회',
-    memo:'코카콜라 착시 1,547회(댓글 2) · 운이 들어오게 하는 습관 1,013회 · 코른스위트 착시 370회 — 12/01 아침 기준',
-    date:'12/01 기준', status:'done', link:'https://www.youtube.com/@mentor16-r9u/shorts', linkLabel:'쇼츠 보기' },
+  /* ── 작은 도구들 ─────────────────────────────────────── */
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
 
-  { cat:'youtube', title:'멘토로그 구독자 354명',
-    memo:'지난 28일 +30명 · 조회수 3만 5천 · 시청시간 76.3시간 · 수익화 1단계(500명)까지 146명',
-    date:'12/01 기준', status:'check', link:'https://www.youtube.com/@mentor16-r9u', linkLabel:'멘토로그 채널' },
+  /* [{t:'글'},{b:'굵게'}] 형태를 안전하게 그립니다 */
+  const rich = (runs) => (runs || []).map(r => ('b' in r
+    ? `<strong>${esc(r.b)}</strong>`
+    : esc(r.t || ''))).join('');
 
-  { cat:'youtube', title:'W.P 2AM 구독자 2명 · Vol.7 12회',
-    memo:'Vol.3 13회 · Vol.5 11회 · Vol.4 7회 · Vol.6 5회 · 지난 28일 합계 38회 재생',
-    date:'12/01 기준', status:'done', link:'https://www.youtube.com/@WP2AM', linkLabel:'W.P 2AM 채널' },
+  const won = (n) => new Intl.NumberFormat('ko-KR').format(Math.round(n));
 
-  { cat:'youtube', title:'멘토로그 · 알렉산더 테크닉 (4분 03초)',
-    memo:'자동 자막 겹침을 피하려고 한국어 자막 파일을 직접 올렸어요',
-    date:'11/29', status:'done', link:'https://youtu.be/JthZb4cqyLI', linkLabel:'영상 보기' },
+  const b64 = (s) => {
+    const bin = atob(String(s).replace(/\s+/g, ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
 
-  { cat:'youtube', title:'네이버 클립 크리에이터 지원',
-    memo:'📚 지식 카테고리로 지원 완료 · 12/15 이후 결과 확인',
-    date:'12/15 발표', status:'announce' },
+  function setMsg(text, isError) {
+    msgEl.textContent = text || '';
+    msgEl.classList.toggle('is-error', !!isError);
+  }
 
-  { cat:'youtube', title:'멘토로그 수익화 방향 정하기',
-    memo:'인문 4편 합본 · 수면용 롱폼 · 뇌과학 쇼츠 중 무엇을 먼저 할지 고르면 돼요',
-    date:'확인 대기', status:'check' },
+  /* ── 복호화 (Web Crypto) ─────────────────────────────── */
+  async function decrypt(pin) {
+    const payload = window.__WP_LOCK__;
+    if (!payload || !payload.ct) throw new Error('NO_PAYLOAD');
+    if (!(window.crypto && window.crypto.subtle)) throw new Error('NO_SUBTLE');
 
-  /* ── 디자인·스톡 ── */
-  { cat:'design', title:'미리캔버스 디자인허브 20/20 · 승인 23건',
-    memo:'심사 대기 20 · 수정 요청 0 · 거부 15 · 제출 예정 0 · 사용·수익은 아직 0건이에요',
-    date:'12/01', status:'review' },
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']
+    );
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(payload.salt), iterations: Number(payload.iter) || 600000, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64(payload.iv) },
+      key,
+      b64(payload.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
 
-  { cat:'design', title:'툴디 30/30 심사 대기',
-    memo:'승인 0 · 반려 1 · 일반 브러시 0P · 12/01부터 유사 콘텐츠 기준이 강해져요',
-    date:'12/01', status:'review' },
+  /* ── 화면 조각 ───────────────────────────────────────── */
+  function heroHTML(d) {
+    const h = d.hero || {};
+    const art = h.art || {};
+    const chips = (h.chips || []).map(c => `
+          <li class="chip"><span aria-hidden="true">${esc(c.emoji)}</span>${esc(c.text)}</li>`).join('');
 
-  { cat:'design', title:'어도비 스톡 0건 · 이틀째 확인 필요',
-    memo:'심사 50·반려 16이던 목록이 11/30부터 전부 비었고 오늘도 0건이에요. 가입 메일함을 열어 봐야 원인을 알 수 있어요',
-    date:'12/01', status:'check' },
-
-  { cat:'design', title:'콘 시리즈 손그림 재제작',
-    memo:'AI 생성 표기를 피하려고 아이패드로 26종을 직접 다시 그리는 중 · 파일이 오면 규격 맞춤 뒤 업로드',
-    date:'진행 중', status:'check' },
-
-  /* ── 체험단·설문 ── */
-  { cat:'gift', title:'SSG 체험단 3건 발표',
-    memo:'룸스프레이 · 앰플 미스트 · 저당현미 — 당첨되면 2주 안에 후기를 남겨야 해요',
-    date:'~12/02', status:'announce' },
-
-  { cat:'gift', title:'부산시보 11월호 다른그림 찾기',
-    memo:'모바일 문화상품권 1만원 30명 · 발표는 부산시보 누리집에서',
-    date:'12/01 13:00', status:'announce' },
-
-  { cat:'gift', title:'주간 설문 4건 제출 완료',
-    memo:'응급의료센터 · 착한가격업소 · 기장군 · 희망북구 — 12/03~12/16 차례로 발표',
-    date:'11/30', status:'announce' },
-
-  { cat:'gift', title:'공공기관 이벤트 3건 응모',
-    memo:'올톡 챗봇 · 국립해양박물관 · 쌀력고사(100점) — 12/15~12/17 발표',
-    date:'발표 대기', status:'announce' },
-
-  { cat:'gift', title:'11/29 설문·이벤트 4건 응모',
-    memo:'환경보건포털 12/03 발표 · 북구 AI · 시민도서관 · 복권위원회(12/04 마감)',
-    date:'11/29', status:'announce' },
-
-  { cat:'gift', title:'매주 월요일 10시 새 설문 모으기',
-    memo:'공공기관 블로그·유튜브 위주로 찾아 오고, 신청 전에 먼저 여쭤봐요',
-    date:'매주 월 10:00', status:'scheduled' },
-
-  /* ── 집·생활 ── */
-  { cat:'life', title:'부산 정원 있는 집 · 후보 4건',
-    memo:'1.3~1.5억 + 대출 4,000만 원 비교까지 마쳤어요. 어느 매물로 중개사에 물어볼지 고르면 돼요',
-    date:'선택 대기', status:'check' },
-
-  { cat:'life', title:'월세 세액공제',
-    memo:'임대차계약서와 이체 내역만 오면 현금영수증 발급부터 공제 신청까지 처리할게요',
-    date:'서류 대기', status:'check' },
-
-  { cat:'life', title:'EBS AI이솦 역량진단',
-    memo:'아직 응시 전이에요 · 12/16 마감',
-    date:'12/16 마감', status:'check' },
-
-  { cat:'life', title:'평일 아침 7시 영어 모닝콜',
-    memo:'연결이 안 될 때는 그날의 문장을 채팅으로 남겨 둬요',
-    date:'평일 07:00', status:'scheduled' },
-
-  { cat:'life', title:'매일 아침 브리핑',
-    memo:'부산 날씨와 전시, 플랫폼 심사·발표 일정을 07:58에 정리해 드려요',
-    date:'매일 07:58', status:'scheduled' }
-];
-
-const ORDER = ['youtube', 'design', 'gift', 'life'];
-
-const state = { cat: 'all', q: '' };
-
-const won = (n) => new Intl.NumberFormat('ko-KR').format(Math.round(n));
-
-const listEl   = document.getElementById('list');
-const emptyEl  = document.getElementById('empty');
-const resultEl = document.getElementById('resultLine');
-const inputEl  = document.getElementById('q');
-const tabs     = Array.from(document.querySelectorAll('.tab'));
-
-/* ── 누적 수익 합계 카드 ── */
-function renderRevenue() {
-  const el = document.getElementById('revenue');
-  if (!el) return;
-
-  const total   = REVENUE.items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
-  const earning = REVENUE.items.filter(it => Number(it.amount) > 0).length;
-
-  const chips = REVENUE.items.map(it => {
-    const amount = Number(it.amount) || 0;
     return `
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-head">
+        <p class="hero-eyebrow">${esc(h.eyebrow)}</p>
+        <h1 id="heroTitle">${esc(h.title).replace(/\n/g, '<br>')}</h1>
+        <p class="hero-sub">${rich(h.sub)}</p>
+        <ul class="chips">${chips}
+        </ul>
+      </div>
+
+      <figure class="hero-art">
+        <img src="${esc(art.src)}" width="${Number(art.width) || 1100}" height="${Number(art.height) || 1100}"
+             loading="eager" decoding="async" alt="${esc(art.alt)}">
+        <figcaption>${esc(art.caption)}</figcaption>
+      </figure>
+    </section>`;
+  }
+
+  function summariesHTML(d) {
+    return (d.summaries || []).map(s => `
+        <article class="summary">
+          <span class="summary-ico ${esc((s.icon || {}).cls)}" aria-hidden="true">${esc((s.icon || {}).glyph)}</span>
+          <p class="summary-label">${esc(s.label)}</p>
+          <p class="summary-value">${rich(s.value)}</p>
+          <p class="summary-memo">${esc(s.memo)}</p>
+        </article>`).join('');
+  }
+
+  function boardHTML(d) {
+    const order = d.order || [];
+    const cats  = d.cats || {};
+    const items = d.items || [];
+
+    const tabs = [`<button class="tab" role="tab" data-cat="all" aria-selected="true">전체 <span class="count">${items.length}</span></button>`]
+      .concat(order.map(k => {
+        const n = items.filter(i => i.cat === k).length;
+        return `<button class="tab" role="tab" data-cat="${esc(k)}" aria-selected="false">${esc(cats[k].label)} <span class="count">${n}</span></button>`;
+      })).join('');
+
+    return `
+    <section class="board" aria-label="${esc(d.brand || 'W.P 작업실')} 대시보드">
+
+      <section class="revenue" id="revenue" aria-label="누적 수익 합계"></section>
+
+      <div class="summary-grid">${summariesHTML(d)}
+      </div>
+
+      <div class="controls">
+        <div class="tabs" role="tablist" aria-label="카테고리 필터">${tabs}
+        </div>
+
+        <label class="search" for="q">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+          <input id="q" type="search" placeholder="글·일정·메모 검색" autocomplete="off" aria-label="글·일정·메모 검색">
+        </label>
+      </div>
+
+      <p class="result-line" id="resultLine"></p>
+
+      <div id="list" class="list"></div>
+
+      <p class="empty" id="empty" hidden>검색 결과가 없어요. 다른 낱말로 찾아볼까요?</p>
+
+      <footer class="note">
+        <span aria-hidden="true">🔒</span>
+        <strong class="note-brand">${esc(d.meta.brand)}</strong> — ${esc(d.footer || '')}
+        <span class="updated">${esc(d.meta.updated || '')}</span>
+      </footer>
+    </section>`;
+  }
+
+  /* ── 그리기 ──────────────────────────────────────────── */
+  function renderRevenue(d, el) {
+    const rev = d.revenue || {};
+    const items = rev.items || [];
+    const total = items.reduce((sum, it) => sum + (Number(it.amount) || 0), 0);
+    const earning = items.filter(it => Number(it.amount) > 0).length;
+
+    const chips = items.map(it => {
+      const amount = Number(it.amount) || 0;
+      return `
         <li class="rev-chip${amount > 0 ? ' is-earning' : ''}">
-          <span class="rev-ico" aria-hidden="true">${it.emoji}</span>
+          <span class="rev-ico" aria-hidden="true">${esc(it.emoji)}</span>
           <span class="rev-body">
             <span class="rev-row">
               <span class="rev-name">${esc(it.label)}</span>
@@ -161,107 +165,186 @@ function renderRevenue() {
             <span class="rev-memo">${esc(it.memo)}</span>
           </span>
         </li>`;
-  }).join('');
+    }).join('');
 
-  el.innerHTML = `
+    el.innerHTML = `
     <div class="rev-top">
       <div class="rev-head">
         <p class="rev-eyebrow"><span aria-hidden="true">💰</span>누적 수익 합계</p>
         <p class="rev-total"><strong>${won(total)}</strong><span class="rev-unit">원</span></p>
-        <p class="rev-sub">${esc(REVENUE.asOf)} 기준 · 확정된 수익만 · 발표 대기 경품은 당첨되면 더해져요</p>
+        <p class="rev-sub">${esc(rev.asOf || '')} 기준 · 확정된 수익만 · 발표 대기 경품은 당첨되면 더해져요</p>
       </div>
-      <p class="rev-badge">수익 나는 곳<b>${earning}<small>/${REVENUE.items.length}</small></b></p>
+      <p class="rev-badge">수익 나는 곳<b>${earning}<small>/${items.length}</small></b></p>
     </div>
     <ul class="rev-grid">${chips}
     </ul>`;
-}
+  }
 
-/* 탭 숫자는 실제 데이터에서 계산 */
-tabs.forEach(tab => {
-  const cat = tab.dataset.cat;
-  const n = cat === 'all' ? ITEMS.length : ITEMS.filter(i => i.cat === cat).length;
-  const countEl = tab.querySelector('.count');
-  if (countEl) countEl.textContent = String(n);
-});
+  function boot(d) {
+    if (booted || !d) return;
+    booted = true;
 
-const esc = (s) => String(s).replace(/[&<>"']/g, c => (
-  { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
-));
+    const meta = d.meta || {};
+    document.getElementById('brandName').textContent = meta.brand || 'W.P 작업실';
+    document.getElementById('brandTag').textContent  = meta.tagline || '';
+    document.getElementById('metaLine').innerHTML    = `<span class="dot" aria-hidden="true"></span>${esc(meta.dateLine || '')}`;
+    document.title = meta.brand || 'W.P 작업실';
 
-function matches(item, q) {
-  if (!q) return true;
-  const hay = [
-    item.title, item.memo, item.date,
-    CATS[item.cat].label, STATUS[item.status].label
-  ].join(' ').toLowerCase();
-  return hay.includes(q.toLowerCase());
-}
+    layoutEl.innerHTML = heroHTML(d) + boardHTML(d);
 
-function cardHTML(item) {
-  const cat = CATS[item.cat];
-  const st  = STATUS[item.status];
-  const link = item.link
-    ? `<a class="go" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${esc(item.linkLabel || '열어보기')}<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></a>`
-    : '';
+    const revEl   = document.getElementById('revenue');
+    const listEl  = document.getElementById('list');
+    const emptyEl = document.getElementById('empty');
+    const resultEl= document.getElementById('resultLine');
+    const inputEl = document.getElementById('q');
+    const tabs    = Array.from(layoutEl.querySelectorAll('.tab'));
 
-  return `
+    const CATS   = d.cats   || {};
+    const STATUS = d.status || {};
+    const ORDER  = d.order  || [];
+    const ITEMS  = d.items  || [];
+    const state  = { cat: 'all', q: '' };
+
+    renderRevenue(d, revEl);
+
+    const matches = (item, q) => {
+      if (!q) return true;
+      const hay = [
+        item.title, item.memo, item.date,
+        (CATS[item.cat] || {}).label || '', (STATUS[item.status] || {}).label || ''
+      ].join(' ').toLowerCase();
+      return hay.includes(q.toLowerCase());
+    };
+
+    const cardHTML = (item) => {
+      const cat = CATS[item.cat] || { label: item.cat, badge: '' };
+      const st  = STATUS[item.status] || { label: item.status, cls: '' };
+      const link = item.link
+        ? `<a class="go" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${esc(item.linkLabel || '열어보기')}<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M17 7H9M17 7v8"/></svg></a>`
+        : '';
+
+      return `
     <article class="item">
       <h3>${esc(item.title)}</h3>
       <p class="item-memo">${esc(item.memo)}</p>
       <p class="item-line">
-        <span class="badge ${cat.badge}">${cat.label}</span>
+        <span class="badge ${esc(cat.badge)}">${esc(cat.label)}</span>
         <span class="date">${esc(item.date)}</span>
         <span class="sep" aria-hidden="true">·</span>
-        <span class="status ${st.cls}">${st.label}</span>
+        <span class="status ${esc(st.cls)}">${esc(st.label)}</span>
       </p>
       ${link}
     </article>`;
-}
+    };
 
-function render() {
-  const q = state.q.trim();
-  const visible = ITEMS.filter(i =>
-    (state.cat === 'all' || i.cat === state.cat) && matches(i, q)
-  );
+    function render() {
+      const q = state.q.trim();
+      const visible = ITEMS.filter(i =>
+        (state.cat === 'all' || i.cat === state.cat) && matches(i, q)
+      );
 
-  const cats = state.cat === 'all' ? ORDER : [state.cat];
-  let html = '';
+      const cats = state.cat === 'all' ? ORDER : [state.cat];
+      let html = '';
 
-  cats.forEach(cat => {
-    const group = visible.filter(i => i.cat === cat);
-    if (!group.length) return;
-    const c = CATS[cat];
-    html += `
-      <section class="group" aria-label="${c.label}">
+      cats.forEach(cat => {
+        const group = visible.filter(i => i.cat === cat);
+        if (!group.length) return;
+        const c = CATS[cat] || { label: cat, emoji: '' };
+        html += `
+      <section class="group" aria-label="${esc(c.label)}">
         <h2 class="group-head">
-          <span class="g-emoji" aria-hidden="true">${c.emoji}</span>${c.label}
+          <span class="g-emoji" aria-hidden="true">${esc(c.emoji)}</span>${esc(c.label)}
           <span class="g-count">${group.length}</span>
         </h2>
         <div class="cards">${group.map(cardHTML).join('')}</div>
       </section>`;
-  });
+      });
 
-  listEl.innerHTML = html;
-  emptyEl.hidden = visible.length > 0;
+      listEl.innerHTML = html;
+      emptyEl.hidden = visible.length > 0;
 
-  const catLabel = state.cat === 'all' ? '전체' : CATS[state.cat].label;
-  const bits = [`${visible.length}건`, catLabel === '전체' ? '2026-12-01 기준' : `${catLabel} · 2026-12-01 기준`];
-  if (q) bits.push(`“${q}” 검색`);
-  resultEl.textContent = bits.join(' · ');
-}
+      const catLabel = state.cat === 'all' ? '전체' : (CATS[state.cat] || {}).label;
+      const bits = [`${visible.length}건`, catLabel === '전체' ? `${meta.asOf || ''} 기준` : `${catLabel} · ${meta.asOf || ''} 기준`];
+      if (q) bits.push(`“${q}” 검색`);
+      resultEl.textContent = bits.join(' · ');
+    }
 
-tabs.forEach(tab => {
-  tab.addEventListener('click', () => {
-    state.cat = tab.dataset.cat;
-    tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.cat = tab.dataset.cat;
+        tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+        render();
+      });
+    });
+
+    inputEl.addEventListener('input', e => {
+      state.q = e.target.value;
+      render();
+    });
+
     render();
+
+    lockEl.hidden = true;
+    lockEl.setAttribute('aria-hidden', 'true');
+    appEl.hidden = false;
+  }
+
+  /* ── 잠금 해제 ───────────────────────────────────────── */
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+
+    const pin = pinEl.value.trim();
+    if (!pin) {
+      setMsg('비밀번호를 넣어 주세요.', true);
+      pinEl.focus();
+      return;
+    }
+    if (!(window.crypto && window.crypto.subtle)) {
+      setMsg('이 브라우저에서는 잠금을 풀 수 없어요. 주소가 https 인지 확인해 주세요.', true);
+      return;
+    }
+
+    busy = true;
+    submitEl.disabled = true;
+    submitEl.textContent = '여는 중…';
+    setMsg('잠금을 푸는 중이에요…', false);
+
+    try {
+      const data = await decrypt(pin);
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(data)); } catch (err) { /* 저장 못 해도 열림 */ }
+      boot(data);
+    } catch (err) {
+      const noPayload = err && err.message === 'NO_PAYLOAD';
+      setMsg(noPayload
+        ? '데이터 파일을 불러오지 못했어요. 새로고침 해 주세요.'
+        : '비밀번호가 맞지 않아요. 다시 넣어 주세요.', true);
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      pinEl.focus();
+      pinEl.select();
+    } finally {
+      busy = false;
+      submitEl.disabled = false;
+      submitEl.textContent = '열기';
+    }
   });
-});
 
-inputEl.addEventListener('input', e => {
-  state.q = e.target.value;
-  render();
-});
+  /* ── 🔒 잠금 버튼 ─────────────────────────────────────── */
+  document.getElementById('relock').addEventListener('click', () => {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (err) { /* 무시 */ }
+    location.reload();
+  });
 
-renderRevenue();
-render();
+  /* ── 같은 탭에서 새로고침하면 바로 열리게 ─────────────── */
+  try {
+    const saved = sessionStorage.getItem(SESSION_KEY);
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data && data.items) boot(data);
+    }
+  } catch (err) { /* 무시하고 잠금 화면 유지 */ }
+
+  if (!booted) pinEl.focus();
+})();
